@@ -276,6 +276,34 @@ html body:has([data-rightbar-fullscreen]) #dshRemoteWhale{display:none}
 }`
 
 /**
+ * The phone sidebar's session-list scroller.
+ *
+ * `ui-workspace` turns the list seat off while the sidebar viewport can still
+ * scroll down, so a gesture moves the navigation away first
+ * (`WorkspaceBrowser.module.css`, the `.root:not(.rail) .listArea` gate). The
+ * only release path is `ui-sidebar`'s wheel hand-off, and a finger emits no
+ * `wheel`, so on a touch device the list stays clipped for the whole gesture:
+ * the panel nudges once and stops. Restoring the seat's own `overflow-y` gives
+ * a new touch gesture the list directly; scroll chaining still reaches the
+ * navigation and the following sections once the list ends.
+ *
+ * Specificity is load-bearing: the gate is (0,3,0), so this fragment must
+ * exceed it: one class suffix for the layout column plus two of core's
+ * published markers, under `html body`, is (0,3,2). `(hover: none)` is the
+ * closest CSS statement of "no hover-capable primary input"; it also covers
+ * landscape phones, where the drawer breakpoint does not apply but the same
+ * gate still bites. `pointer: coarse` would describe precision, not whether a
+ * wheel can exist.
+ *
+ * Recheck when moving the core baseline: if `ui-workspace` wraps its gate in
+ * `@media (hover: hover)` (the upstream-quality fix), this override is
+ * redundant and should be deleted.
+ */
+const MOBILE_SIDEBAR_LIST_OVERRIDE = `@media (hover: none){
+html body [class$="_sidebarCol"] [data-sidebar-scrollport] [data-sidebar-list-area]{overflow-y:auto}
+}`
+
+/**
  * The two-tier title-row shed.
  *
  * Compact formatting mirroring {@link MOBILE_COMPOSER_OVERRIDE}; the numeric
@@ -384,7 +412,7 @@ const SHEET = `
     display: none !important;
   }
 }
-${COMPACT_PICKER_CONTROLS_SHEET}${MOBILE_COMPOSER_OVERRIDE}${TITLE_ROW_SHED}${BRAND_LOGO_OVERRIDE}${MOBILE_HEADER_OVERRIDE}`
+${COMPACT_PICKER_CONTROLS_SHEET}${MOBILE_COMPOSER_OVERRIDE}${TITLE_ROW_SHED}${BRAND_LOGO_OVERRIDE}${MOBILE_HEADER_OVERRIDE}${MOBILE_SIDEBAR_LIST_OVERRIDE}`
 
 /**
  * Append the badge stylesheet once per document.
