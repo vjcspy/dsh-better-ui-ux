@@ -14,6 +14,14 @@
  * effect is all-or-nothing: a duplicate `(kind, path)` from a re-mount disposes
  * the partial set and logs, leaving the shell's own bytes serving while the rest
  * of this plugin (projection, badges, title) stays active.
+ *
+ * Access: every route is `auth: 'anonymous'`. Since dsh-v0.3.0-rc.4 a raw route
+ * without an `auth` rule requires the owner cookie, but browsers fetch these
+ * files without one (PWA install, favicons, a paired remote phone), so a
+ * cookie-gated route would answer 401 and break the install identity. The
+ * routes serve fixed packaged bytes and read nothing from the request, so
+ * anonymous access exposes only the brand assets, including through a public
+ * tunnel whose authority the profile trusts.
  */
 import { readFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
@@ -91,6 +99,10 @@ function brandHandler (asset: BrandAsset, body: Buffer): (req: IncomingMessage, 
  * The optional `webServer` injection keeps a profile without the service loading
  * with this capability absent, mirroring `dsh-project-context`. Bytes are read
  * before registration so activation either publishes all seven routes or none.
+ * Each route is registered `auth: 'anonymous'` because browsers request these
+ * files without the owner cookie, and the host's default (`required`) would
+ * answer 401; the bodies are fixed public brand bytes with no request-derived
+ * data.
  * @param ctx - Host context carrying the `webServer` service.
  */
 export function installBrandRoutes (ctx: Context): void {
@@ -104,6 +116,7 @@ export function installBrandRoutes (ctx: Context): void {
             kind: 'exact',
             path: asset.path,
             handler: brandHandler(asset, body),
+            auth: 'anonymous',
           }))
         }
       } catch (error: unknown) {

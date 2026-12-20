@@ -1,6 +1,6 @@
 {
   "name": "dsh-better-ui-ux",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "DSH Web plugin that shows the effective provider/model route badge in the session header for the main Session and every subagent child.",
   "license": "MIT",
